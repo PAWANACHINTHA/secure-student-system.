@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Secure Student System</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#020617;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+.box{
+    background:#111827;
+    padding:25px;
+    width:330px;
+    border-radius:10px;
+    display:none;
+}
+.box.active{display:block;}
+input,button{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border:none;
+    border-radius:5px;
+}
+button{
+    background:#22d3ee;
+    font-weight:bold;
+    cursor:pointer;
+}
+h2{text-align:center;}
+</style>
+</head>
+
+<body>
+
+<div class="box active" id="home">
+    <h2>Student System</h2>
+    <button onclick="show('signup')">Sign Up</button>
+    <button onclick="show('login')">Login</button>
+</div>
+
+<div class="box" id="signup">
+    <h2>Sign Up</h2>
+    <input id="su_user" placeholder="Username">
+    <input id="su_pass" type="password" placeholder="Password">
+    <button onclick="signup()">Create</button>
+</div>
+
+<div class="box" id="login">
+    <h2>Login</h2>
+    <input id="li_user" placeholder="Username">
+    <input id="li_pass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+
+<div class="box" id="details">
+    <h2>Student Details</h2>
+    <input id="sid" placeholder="Student ID">
+    <input id="fname" placeholder="Full Name">
+    <input id="age" type="number" placeholder="Age">
+    <input id="bday" type="date">
+    <input id="village" placeholder="Village">
+    <button onclick="saveDetails()">Save</button>
+</div>
+
+<div class="box" id="final">
+    <h2>Profile</h2>
+    <p id="out"></p>
+</div>
+
+<script>
+let currentUser="";
+
+function show(id){
+    document.querySelectorAll('.box').forEach(b=>b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// SIGNUP
+function signup(){
+    let u=su_user.value,p=su_pass.value;
+    if(!u||!p){alert("Fill all fields");return;}
+
+    let users=JSON.parse(localStorage.getItem("users")||"{}");
+    if(users[u]){alert("User already exists");return;}
+
+    users[u]={pass:p};
+    localStorage.setItem("users",JSON.stringify(users));
+    alert("Account Created");
+    show('login');
+}
+
+// LOGIN
+function login(){
+    let users=JSON.parse(localStorage.getItem("users")||"{}");
+    let u=li_user.value,p=li_pass.value;
+
+    if(users[u] && users[u].pass===p){
+        currentUser=u;
+        localStorage.setItem("currentUser",u);
+
+        if(users[u].student){
+            showProfile(users[u].student);
+        }else{
+            show('details');
+        }
+    }else{
+        alert("Wrong login");
+    }
+}
+
+// SAVE DETAILS WITH STUDENT ID LOCK
+function saveDetails(){
+    let users=JSON.parse(localStorage.getItem("users"));
+    let sidv=sid.value;
+
+    // Check Student ID already used
+    for(let u in users){
+        if(users[u].student && users[u].student.sid===sidv && u!==currentUser){
+            alert("❌ This Student ID belongs to another user");
+            return;
+        }
+    }
+
+    users[currentUser].student={
+        sid:sidv,
+        name:fname.value,
+        age:age.value,
+        birthday:bday.value,
+        village:village.value
+    };
+
+    localStorage.setItem("users",JSON.stringify(users));
+    showProfile(users[currentUser].student);
+}
+
+// SHOW PROFILE
+function showProfile(s){
+    out.innerHTML=
+    "Username: "+currentUser+"<br>"+
+    "Student ID: "+s.sid+"<br>"+
+    "Full Name: "+s.name+"<br>"+
+    "Age: "+s.age+"<br>"+
+    "Birthday: "+s.birthday+"<br>"+
+    "Village: "+s.village;
+    show('final');
+}
+</script>
+
+</body>
+</html>
